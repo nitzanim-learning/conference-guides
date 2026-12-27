@@ -292,6 +292,12 @@ async function hostAction(action, extra) {
 function draw() {
   if(mode==='vote') renderVote(); else if(mode==='present') renderPresent(); else renderHost();
 }
+function pollDelay() {
+  if (!ok) return 5000;
+  const ended = state?.phase === 'ended';
+  if (mode === 'vote') return ended ? 60000 : (document.hidden ? 20000 : 6500+Math.random()*2300);
+  return ended ? 15000 : 1450;
+}
 async function refresh() {
   clearTimeout(timer);
   if(activeRead) { needsRefresh=true; return; }
@@ -311,7 +317,7 @@ async function refresh() {
   } finally {
     activeRead=false;
     draw();
-    const n = ok ? mode==='vote' ? (document.hidden ? 20000 : 6500+Math.random()*2300) : 1450 : 5000;
+    const n = pollDelay();
     if(needsRefresh) { needsRefresh=false; timer=setTimeout(refresh,50); } else if(mode!=='host'||token) timer=setTimeout(refresh,n);
   }
 }
